@@ -1,0 +1,17 @@
+Actual dataset preparation summary
+Original valid rows: 121273
+Repeated timestamp rows combined: 8
+Missing hourly timestamps inserted/interpolated: 27
+Continuous hourly records: 121296
+Daily records: 5055
+Weekly records: 723
+Date range: 2004-10-01 01:00:00 to 2018-08-03 00:00:00
+Mean demand: 15499.15 MW
+Minimum demand: 9581.00 MW
+Maximum demand: 25695.00 MW
+
+Method notes:
+- Duplicate timestamps are aggregated by mean.
+- Missing hourly points are filled with time interpolation.
+- Daily and weekly average demand is in MW.
+- Daily and weekly total energy is in MWh, assuming each row represents one hour.

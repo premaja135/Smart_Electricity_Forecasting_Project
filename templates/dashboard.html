@@ -1,0 +1,784 @@
+```html
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>Smart Electricity Forecasting Dashboard</title>
+
+    <!-- Plotly Library -->
+    <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+
+    <!-- CSS -->
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+<header>
+    <div>
+        <p class="eyebrow">MACHINE LEARNING PROJECT</p>
+
+        <h1>Smart Electricity Analytics</h1>
+
+        <p class="subtitle">
+            Historical analysis and future electricity demand forecasting
+        </p>
+    </div>
+</header>
+
+<main>
+
+    <!-- Historical Summary -->
+    <section class="cards">
+
+        <article class="card">
+            <span>Hourly Records</span>
+            <strong>{{ "{:,}".format(summary.records) }}</strong>
+        </article>
+
+        <article class="card">
+            <span>Average Demand</span>
+            <strong>
+                {{ "{:,.2f}".format(summary.average) }}
+                <small>MW</small>
+            </strong>
+        </article>
+
+        <article class="card">
+            <span>Peak Demand</span>
+            <strong>
+                {{ "{:,.2f}".format(summary.peak) }}
+                <small>MW</small>
+            </strong>
+        </article>
+
+        <article class="card">
+            <span>Lowest Demand</span>
+            <strong>
+                {{ "{:,.2f}".format(summary.minimum) }}
+                <small>MW</small>
+            </strong>
+        </article>
+
+    </section>
+
+
+    <!-- Historical Hourly Chart -->
+    <section class="panel">
+
+        <h2>Historical Hourly Electricity Demand</h2>
+
+        <div id="hourly" class="chart"></div>
+
+    </section>
+
+
+    <!-- Historical Daily and Weekly Charts -->
+    <section class="two-col">
+
+        <article class="panel">
+
+            <h2>Historical Daily Average Demand</h2>
+
+            <div id="daily" class="chart"></div>
+
+        </article>
+
+        <article class="panel">
+
+            <h2>Historical Weekly Average Demand</h2>
+
+            <div id="weekly" class="chart"></div>
+
+        </article>
+
+    </section>
+
+
+    <!-- Average Demand by Hour -->
+    <section class="panel">
+
+        <h2>Average Demand by Hour of Day</h2>
+
+        <div id="profile" class="chart"></div>
+
+    </section>
+
+
+    <!-- Future Forecasting -->
+    <section class="panel">
+
+        <h2>Future Electricity Demand Forecasting</h2>
+
+        <p class="hint">
+            Predictions generated using trained machine-learning models.
+        </p>
+
+    </section>
+
+
+    <!-- Next 24 Hours Forecast -->
+    <section class="panel">
+
+        <h2>Next 24 Hours Forecast</h2>
+
+        <div id="hourlyForecastChart" class="chart"></div>
+
+        <div class="table-wrap">
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>Date and Time</th>
+                        <th>Predicted Demand (MW)</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for item in hourly_forecast %}
+
+                    <tr>
+                        <td>{{ item.date }}</td>
+
+                        <td>
+                            {{ "{:,.2f}".format(item.predicted_demand_mw) }}
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+
+    <!-- Next 7 Days Forecast -->
+    <section class="panel">
+
+        <h2>Next 7 Days Forecast</h2>
+
+        <div id="dailyForecastChart" class="chart"></div>
+
+        <div class="table-wrap">
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Predicted Demand (MW)</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for item in daily_forecast %}
+
+                    <tr>
+                        <td>{{ item.date }}</td>
+
+                        <td>
+                            {{ "{:,.2f}".format(item.predicted_demand_mw) }}
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+
+    <!-- Next 4 Weeks Forecast -->
+    <section class="panel">
+
+        <h2>Next 4 Weeks Forecast</h2>
+
+        <div id="weeklyForecastChart" class="chart"></div>
+
+        <div class="table-wrap">
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>Week Ending</th>
+                        <th>Predicted Demand (MW)</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for item in weekly_forecast %}
+
+                    <tr>
+                        <td>{{ item.date }}</td>
+
+                        <td>
+                            {{ "{:,.2f}".format(item.predicted_demand_mw) }}
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+
+    <!-- Machine Learning Model Comparison -->
+    <section class="panel">
+
+        <h2>Machine-Learning Model Comparison</h2>
+
+        {% if metrics %}
+
+        <div class="table-wrap">
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>Frequency</th>
+                        <th>Model</th>
+                        <th>MAE</th>
+                        <th>RMSE</th>
+                        <th>R²</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for m in metrics %}
+
+                    <tr>
+                        <td>{{ m.Frequency }}</td>
+                        <td>{{ m.Model }}</td>
+                        <td>{{ m.MAE }}</td>
+                        <td>{{ m.RMSE }}</td>
+                        <td>{{ m.R2 }}</td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        {% else %}
+
+        <p class="hint">
+            Run python train_models.py to generate model metrics.
+        </p>
+
+        {% endif %}
+
+    </section>
+
+
+    <!-- Footer -->
+    <p class="footnote">
+        Smart Electricity Consumption Forecasting Using Machine Learning
+    </p>
+
+</main>
+
+
+<!-- ================================== -->
+<!-- SMART ENERGY FAQ CHATBOT HTML      -->
+<!-- ================================== -->
+
+<button
+    class="chatbot-button"
+    id="chatbotToggle"
+    title="Ask Energy Assistant">
+
+    ⚡
+
+</button>
+
+
+<div class="chatbot-box" id="chatbotBox">
+
+    <!-- Chatbot Header -->
+    <div class="chatbot-header">
+
+        <div>
+            <strong>⚡ Energy Assistant</strong>
+
+            <small>Smart Electricity FAQ Support</small>
+        </div>
+
+        <button id="chatbotClose">×</button>
+
+    </div>
+
+
+    <!-- Chat Messages -->
+    <div class="chatbot-messages" id="chatMessages">
+
+        <div class="bot-message">
+            Hello! Welcome to Smart Energy Assistant.
+
+            Ask me about your dataset, ML models or electricity forecasts.
+        </div>
+
+    </div>
+
+
+    <!-- Quick Questions -->
+    <div class="quick-questions">
+
+        <button data-question="What is this project?">
+            About Project
+        </button>
+
+        <button data-question="What dataset is used?">
+            Dataset
+        </button>
+
+        <button data-question="Which algorithms are used?">
+            Algorithms
+        </button>
+
+        <button data-question="Explain the forecasts">
+            Forecasts
+        </button>
+
+    </div>
+
+
+    <!-- Chat Input -->
+    <div class="chatbot-input">
+
+        <input
+            type="text"
+            id="chatInput"
+            placeholder="Ask your question..."
+        >
+
+        <button id="chatSend">➤</button>
+
+    </div>
+
+</div>
+
+
+<!-- ================================== -->
+<!-- JAVASCRIPT SECTION                 -->
+<!-- ================================== -->
+
+<script>
+
+// =====================================
+// COMMON CHART LAYOUT
+// =====================================
+
+const layout = {
+
+    margin: {
+        t: 20,
+        r: 20,
+        b: 50,
+        l: 65
+    },
+
+    paper_bgcolor: "white",
+    plot_bgcolor: "white",
+
+    font: {
+        family: "Arial",
+        color: "#243247"
+    },
+
+    xaxis: {
+        gridcolor: "#edf1f6"
+    },
+
+    yaxis: {
+        gridcolor: "#edf1f6",
+        title: "Demand (MW)"
+    }
+
+};
+
+
+// =====================================
+// HISTORICAL ELECTRICITY CHARTS
+// =====================================
+
+
+// Hourly Chart
+
+Plotly.newPlot("hourly", [{
+
+    x: {{ hourly_labels | tojson }},
+    y: {{ hourly_values | tojson }},
+
+    type: "scatter",
+    mode: "lines",
+
+    line: {
+        color: "#2878d0"
+    }
+
+}], layout, {responsive: true});
+
+
+// Daily Chart
+
+Plotly.newPlot("daily", [{
+
+    x: {{ daily_labels | tojson }},
+    y: {{ daily_values | tojson }},
+
+    type: "scatter",
+    mode: "lines",
+
+    line: {
+        color: "#149b82"
+    }
+
+}], layout, {responsive: true});
+
+
+// Weekly Chart
+
+Plotly.newPlot("weekly", [{
+
+    x: {{ weekly_labels | tojson }},
+    y: {{ weekly_values | tojson }},
+
+    type: "scatter",
+    mode: "lines",
+
+    line: {
+        color: "#8857c5"
+    }
+
+}], layout, {responsive: true});
+
+
+// Average Demand by Hour
+
+Plotly.newPlot("profile", [{
+
+    x: {{ profile_labels | tojson }},
+    y: {{ profile_values | tojson }},
+
+    type: "bar",
+
+    marker: {
+        color: "#2878d0"
+    }
+
+}], layout, {responsive: true});
+
+
+// =====================================
+// FUTURE FORECAST DATA
+// =====================================
+
+const hourlyForecast = {{ hourly_forecast | tojson }};
+
+const dailyForecast = {{ daily_forecast | tojson }};
+
+const weeklyForecast = {{ weekly_forecast | tojson }};
+
+
+// =====================================
+// HOURLY FORECAST CHART
+// =====================================
+
+Plotly.newPlot("hourlyForecastChart", [{
+
+    x: hourlyForecast.map(item => item.date),
+
+    y: hourlyForecast.map(
+        item => item.predicted_demand_mw
+    ),
+
+    type: "scatter",
+    mode: "lines+markers",
+
+    line: {
+        color: "#2878d0"
+    }
+
+}], layout, {responsive: true});
+
+
+// =====================================
+// DAILY FORECAST CHART
+// =====================================
+
+Plotly.newPlot("dailyForecastChart", [{
+
+    x: dailyForecast.map(item => item.date),
+
+    y: dailyForecast.map(
+        item => item.predicted_demand_mw
+    ),
+
+    type: "scatter",
+    mode: "lines+markers",
+
+    line: {
+        color: "#149b82"
+    }
+
+}], layout, {responsive: true});
+
+
+// =====================================
+// WEEKLY FORECAST CHART
+// =====================================
+
+Plotly.newPlot("weeklyForecastChart", [{
+
+    x: weeklyForecast.map(item => item.date),
+
+    y: weeklyForecast.map(
+        item => item.predicted_demand_mw
+    ),
+
+    type: "scatter",
+    mode: "lines+markers",
+
+    line: {
+        color: "#8857c5"
+    }
+
+}], layout, {responsive: true});
+
+
+// =====================================
+// SMART ENERGY FAQ CHATBOT
+// =====================================
+
+
+// Chatbot elements
+
+const chatbotBox = document.getElementById("chatbotBox");
+
+const chatbotToggle = document.getElementById("chatbotToggle");
+
+const chatbotClose = document.getElementById("chatbotClose");
+
+const chatMessages = document.getElementById("chatMessages");
+
+const chatInput = document.getElementById("chatInput");
+
+const chatSend = document.getElementById("chatSend");
+
+
+// Open Chatbot
+
+chatbotToggle.addEventListener("click", () => {
+
+    chatbotBox.classList.toggle("active");
+
+});
+
+
+// Close Chatbot
+
+chatbotClose.addEventListener("click", () => {
+
+    chatbotBox.classList.remove("active");
+
+});
+
+
+// Display Chat Messages
+
+function addMessage(message, sender) {
+
+    const div = document.createElement("div");
+
+    div.className = sender === "user"
+        ? "user-message"
+        : "bot-message";
+
+    div.textContent = message;
+
+    chatMessages.appendChild(div);
+
+    chatMessages.scrollTop = chatMessages.scrollHeight;
+
+}
+
+
+// Predefined Chatbot Answers
+
+function getBotAnswer(question) {
+
+    const q = question.toLowerCase();
+
+
+    if (q.includes("project") || q.includes("about"))
+
+        return "This project analyzes historical electricity demand and predicts future demand using machine learning.";
+
+
+    if (q.includes("dataset") || q.includes("data"))
+
+        return "We use the AEP hourly electricity consumption dataset. It contains Datetime and AEP_MW columns.";
+
+
+    if (q.includes("preprocess") || q.includes("clean"))
+
+        return "Preprocessing includes handling duplicate timestamps, filling missing hourly timestamps and creating hourly, daily and weekly datasets.";
+
+
+    if (q.includes("algorithm") || q.includes("model"))
+
+        return "The project compares Linear Regression, Decision Tree, Random Forest and XGBoost.";
+
+
+    if (q.includes("random forest"))
+
+        return "Random Forest combines multiple decision trees. It is the selected best model for hourly forecasting.";
+
+
+    if (q.includes("xgboost"))
+
+        return "XGBoost is a boosting-based machine learning algorithm. It is the selected best model for daily forecasting.";
+
+
+    if (q.includes("forecast") || q.includes("predict"))
+
+        return "The project forecasts electricity demand for the next 24 hours, 7 days and 4 weeks.";
+
+
+    if (q.includes("hourly"))
+
+        return "Hourly forecasting predicts electricity demand for each of the next 24 hours using Random Forest.";
+
+
+    if (q.includes("daily"))
+
+        return "Daily forecasting predicts average electricity demand for the next 7 days using XGBoost.";
+
+
+    if (q.includes("weekly"))
+
+        return "Weekly forecasting predicts average electricity demand for the next 4 weeks using Linear Regression.";
+
+
+    if (q.includes("mae"))
+
+        return "MAE means Mean Absolute Error. It measures the average absolute difference between actual and predicted demand. Lower is better.";
+
+
+    if (q.includes("rmse"))
+
+        return "RMSE means Root Mean Squared Error. It gives more weight to larger prediction errors. Lower is better.";
+
+
+    if (q.includes("r2") || q.includes("r-squared"))
+
+        return "R-squared measures how well a model explains variation in the target values. A value closer to 1 generally indicates a better fit. It is not the same as classification accuracy.";
+
+
+    if (q.includes("mw") || q.includes("megawatt"))
+
+        return "MW stands for Megawatt. It is a unit used to measure the rate of electricity demand or power.";
+
+
+    if (q.includes("objective") || q.includes("goal"))
+
+        return "The main objective is to analyze electricity consumption patterns, compare machine-learning models and forecast future electricity demand.";
+
+
+    if (q.includes("thank"))
+
+        return "You're welcome! Feel free to ask another question.";
+
+
+    if (q.includes("hello") || q.includes("hi"))
+
+        return "Hello! I am your Smart Energy Assistant. How can I help you?";
+
+
+    return "Sorry, I don't have an answer for that question yet. Try asking about the dataset, algorithms, preprocessing, forecasts, MAE, RMSE or R-squared.";
+
+}
+
+
+// Send Chat Message
+
+function sendChatMessage() {
+
+    const question = chatInput.value.trim();
+
+    if (question === "") return;
+
+    addMessage(question, "user");
+
+    const answer = getBotAnswer(question);
+
+    addMessage(answer, "bot");
+
+    chatInput.value = "";
+
+}
+
+
+// Send Button
+
+chatSend.addEventListener("click", sendChatMessage);
+
+
+// Enter Key
+
+chatInput.addEventListener("keydown", (event) => {
+
+    if (event.key === "Enter") {
+
+        sendChatMessage();
+
+    }
+
+});
+
+
+// Quick Question Buttons
+
+document.querySelectorAll(".quick-questions button").forEach(button => {
+
+    button.addEventListener("click", () => {
+
+        chatInput.value = button.dataset.question;
+
+        sendChatMessage();
+
+    });
+
+});
+
+</script>
+
+</body>
+</html>
+```
